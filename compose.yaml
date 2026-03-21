@@ -1,0 +1,39 @@
+services:
+  trove-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '8000:8000'
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    networks:
+      - trove-network
+    volumes:
+      - trove-backend-data:/app/node_modules
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: trove-postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=trove
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - trove-network
+    restart: unless-stopped
+
+networks:
+  trove-network:
+    driver: bridge
+
+volumes:
+  trove-backend-data:
+  postgres-data:
